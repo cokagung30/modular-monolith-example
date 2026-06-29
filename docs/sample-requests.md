@@ -1,4 +1,4 @@
-# Sample API Requests — Smartbiz
+# Sample API Requests — HR System
 
 Semua request menggunakan `curl`. Ganti `TOKEN` dengan token JWT dari response login.
 
@@ -186,7 +186,7 @@ curl -s -X POST http://localhost:8080/api/v1/hr/employees \
   -d "{
     \"nik\": \"3271010101900001\",
     \"full_name\": \"Budi Santoso\",
-    \"email\": \"budi.santoso@smartbiz.id\",
+    \"email\": \"budi.santoso@hrsystem.id\",
     \"phone\": \"081234567890\",
     \"birth_date\": \"1990-01-01\",
     \"join_date\": \"2022-03-15\",
@@ -201,7 +201,7 @@ curl -s -X POST http://localhost:8080/api/v1/hr/employees \
   -d "{
     \"nik\": \"3271020202920002\",
     \"full_name\": \"Sari Dewi\",
-    \"email\": \"sari.dewi@smartbiz.id\",
+    \"email\": \"sari.dewi@hrsystem.id\",
     \"phone\": \"082345678901\",
     \"birth_date\": \"1992-02-02\",
     \"join_date\": \"2023-01-10\",
@@ -216,7 +216,7 @@ curl -s -X POST http://localhost:8080/api/v1/hr/employees \
   -d "{
     \"nik\": \"3271030303880003\",
     \"full_name\": \"Ahmad Fauzi\",
-    \"email\": \"ahmad.fauzi@smartbiz.id\",
+    \"email\": \"ahmad.fauzi@hrsystem.id\",
     \"phone\": \"083456789012\",
     \"birth_date\": \"1988-03-03\",
     \"join_date\": \"2021-07-01\",
@@ -487,7 +487,7 @@ EMP1=$(curl -s -X POST $BASE/hr/employees \
   -d "{
     \"nik\":\"3271010101900001\",
     \"full_name\":\"Budi Santoso\",
-    \"email\":\"budi.santoso@smartbiz.id\",
+    \"email\":\"budi.santoso@hrsystem.id\",
     \"phone\":\"081234567890\",
     \"birth_date\":\"1990-01-01\",
     \"join_date\":\"2022-03-15\",
@@ -502,7 +502,7 @@ EMP2=$(curl -s -X POST $BASE/hr/employees \
   -d "{
     \"nik\":\"3271020202920002\",
     \"full_name\":\"Sari Dewi\",
-    \"email\":\"sari.dewi@smartbiz.id\",
+    \"email\":\"sari.dewi@hrsystem.id\",
     \"phone\":\"082345678901\",
     \"birth_date\":\"1992-02-02\",
     \"join_date\":\"2023-01-10\",

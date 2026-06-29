@@ -1,4 +1,4 @@
-# Panduan Menjalankan Aplikasi Smartbiz
+# Panduan Menjalankan Aplikasi HR System
 
 ## Prasyarat
 
@@ -21,7 +21,7 @@ cp .env.example .env
 Edit `.env`, minimal ubah `JWT_SECRET`:
 
 ```env
-APP_NAME=smartbiz
+APP_NAME=hr-system
 APP_ENV=development
 APP_PORT=8080
 
@@ -29,7 +29,7 @@ DB_HOST=localhost
 DB_PORT=5432
 DB_USER=postgres
 DB_PASSWORD=postgres
-DB_NAME=smartbiz_db
+DB_NAME=hr-system_db
 DB_SSLMODE=disable
 DB_TIMEZONE=Asia/Jakarta
 
@@ -47,10 +47,10 @@ JWT_EXPIRES_HOURS=24
 
 ## 2. Siapkan PostgreSQL & Redis
 
-Pastikan PostgreSQL dan Redis sudah berjalan di lokal, lalu buat database `smartbiz_db`:
+Pastikan PostgreSQL dan Redis sudah berjalan di lokal, lalu buat database `hr-system_db`:
 
 ```sql
-CREATE DATABASE smartbiz_db;
+CREATE DATABASE hr-system_db;
 ```
 
 Schema (`auth`, `hr`, `attendance`, `payroll`) **dibuat otomatis** oleh aplikasi saat startup — tidak perlu dibuat manual.
@@ -101,8 +101,8 @@ make run  # otomatis pakai air jika tersedia
 
 ```bash
 make build
-# Binary tersimpan di bin/smartbiz
-./bin/smartbiz
+# Binary tersimpan di bin/hr-system
+./bin/hr-system
 ```
 
 ---
@@ -117,7 +117,7 @@ Response yang diharapkan:
 
 ```json
 {
-  "app": "smartbiz",
+  "app": "hr-system",
   "status": "ok"
 }
 ```

@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Smartbiz API
+  title: HR System API
   description: |
-    API untuk aplikasi Smartbiz Modular Monolith.
+    API untuk aplikasi HR System Modular Monolith.
 
     ## Autentikasi
     Sebagian besar endpoint membutuhkan JWT Bearer token.
@@ -13,7 +13,7 @@ info:
     - **Password:** `Admin@1234`
   version: 1.0.0
   contact:
-    name: Smartbiz Dev Team
+    name: HR System Dev Team
 
 servers:
   - url: http://localhost:8080/api/v1
@@ -272,7 +272,7 @@ components:
         email:
           type: string
           format: email
-          example: "budi.santoso@smartbiz.id"
+          example: "budi.santoso@hrsystem.id"
         phone:
           type: string
           description: "Diawali 08, panjang 10-13 digit"
@@ -311,7 +311,7 @@ components:
         email:
           type: string
           format: email
-          example: "budi.baru@smartbiz.id"
+          example: "budi.baru@hrsystem.id"
         phone:
           type: string
           example: "081234567890"
@@ -350,7 +350,7 @@ components:
           example: "Budi Santoso"
         email:
           type: string
-          example: "budi.santoso@smartbiz.id"
+          example: "budi.santoso@hrsystem.id"
         phone:
           type: string
           example: "081234567890"
@@ -699,7 +699,7 @@ paths:
                     example: "ok"
                   app:
                     type: string
-                    example: "smartbiz"
+                    example: "hr-system"
 
   # ─── Auth ──────────────────────────────────────────────────────────────────
 

@@ -16,9 +16,9 @@ import (
 var ErrEmployeeNotFound = errors.New("karyawan tidak ditemukan")
 
 const (
-	employeeCacheByID   = "smartbiz:hr:employee:%s"
-	employeeCacheList   = "smartbiz:hr:employees:%d:%d"
-	employeeCacheListPat = "smartbiz:hr:employees:*"
+	employeeCacheByID   = "hr-system:hr:employee:%s"
+	employeeCacheList   = "hr-system:hr:employees:%d:%d"
+	employeeCacheListPat = "hr-system:hr:employees:*"
 	ttlEmployeeByID     = 30 * time.Minute
 	ttlEmployeeList     = 5 * time.Minute
 )

@@ -1,0 +1,48 @@
+# Binary output
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Go build cache
+*.out
+go.work
+go.work.sum
+
+# Vendor directory
+vendor/
+
+# Environment variables — JANGAN pernah commit .env
+.env
+.env.local
+.env.*.local
+
+# Air hot reload
+tmp/
+.air.toml
+
+# Log files
+*.log
+logs/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+
+# Coverage report
+coverage.out
+coverage.html

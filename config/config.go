@@ -15,7 +15,7 @@ type Config struct {
 }
 
 type AppConfig struct {
-	Name string `envconfig:"APP_NAME" default:"smartbiz"`
+	Name string `envconfig:"APP_NAME" default:"hr-system"`
 	Env  string `envconfig:"APP_ENV" default:"development"`
 	Port string `envconfig:"APP_PORT" default:"8080"`
 }
@@ -25,7 +25,7 @@ type DatabaseConfig struct {
 	Port     string `envconfig:"DB_PORT" default:"5432"`
 	User     string `envconfig:"DB_USER" default:"postgres"`
 	Password string `envconfig:"DB_PASSWORD" default:"postgres"`
-	Name     string `envconfig:"DB_NAME" default:"smartbiz_db"`
+	Name     string `envconfig:"DB_NAME" default:"hr_system_db"`
 	SSLMode  string `envconfig:"DB_SSLMODE" default:"disable"`
 	Timezone string `envconfig:"DB_TIMEZONE" default:"Asia/Jakarta"`
 }

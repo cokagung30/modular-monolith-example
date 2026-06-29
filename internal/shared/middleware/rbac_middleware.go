@@ -64,7 +64,7 @@ func RBAC(db *gorm.DB, c cache.Cache) func(module, action string) fiber.Handler 
 
 // getRoleAccesses mengambil daftar akses module untuk role tertentu dari cache atau database.
 func getRoleAccesses(ctx context.Context, db *gorm.DB, c cache.Cache, roleSlug string) ([]roleAccess, error) {
-	cacheKey := fmt.Sprintf("smartbiz:auth:role_access:%s", roleSlug)
+	cacheKey := fmt.Sprintf("hr-system:auth:role_access:%s", roleSlug)
 
 	// Cache hit
 	if val, err := c.Get(ctx, cacheKey); err == nil {

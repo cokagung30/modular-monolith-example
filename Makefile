@@ -1,6 +1,6 @@
 .PHONY: run build tidy lint test clean help
 
-APP_NAME=smartbiz
+APP_NAME=hr-system
 BINARY=bin/$(APP_NAME)
 MAIN=cmd/api/main.go
 
