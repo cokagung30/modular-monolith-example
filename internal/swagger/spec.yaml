@@ -1,0 +1,1562 @@
+openapi: 3.0.3
+info:
+  title: Smartbiz API
+  description: |
+    API untuk aplikasi Smartbiz Modular Monolith.
+
+    ## Autentikasi
+    Sebagian besar endpoint membutuhkan JWT Bearer token.
+    Login terlebih dahulu di endpoint `/auth/login`, lalu klik tombol **Authorize** dan masukkan token.
+
+    ## Akun Default
+    - **Username:** `superadmin`
+    - **Password:** `Admin@1234`
+  version: 1.0.0
+  contact:
+    name: Smartbiz Dev Team
+
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local Development
+
+tags:
+  - name: Health
+    description: Health check server
+  - name: Auth
+    description: Autentikasi pengguna
+  - name: Departemen
+    description: Manajemen departemen perusahaan
+  - name: Jabatan
+    description: Manajemen jabatan karyawan
+  - name: Karyawan
+    description: Manajemen data karyawan
+  - name: Proyek
+    description: Manajemen proyek perusahaan
+  - name: Surat Peringatan
+    description: Manajemen surat peringatan karyawan
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "Masukkan token JWT yang didapat dari endpoint /auth/login"
+
+  schemas:
+    # ─── Generic Responses ───────────────────────────────────────────────────
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "operasi berhasil"
+        data:
+          nullable: true
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "terjadi kesalahan"
+        errors:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: string
+          example:
+            field_name: "pesan error validasi"
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          example: 10
+        total:
+          type: integer
+          example: 100
+        total_pages:
+          type: integer
+          example: 10
+
+    # ─── Auth ────────────────────────────────────────────────────────────────
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          example: "superadmin"
+        password:
+          type: string
+          minLength: 6
+          maxLength: 72
+          example: "Admin@1234"
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        user_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        username:
+          type: string
+          example: "superadmin"
+        full_name:
+          type: string
+          example: "Super Administrator"
+        role:
+          type: string
+          example: "super_admin"
+
+    # ─── Department ──────────────────────────────────────────────────────────
+
+    CreateDepartmentRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: "Tidak boleh mengandung karakter spesial"
+          example: "Teknologi Informasi"
+        description:
+          type: string
+          maxLength: 500
+          example: "Divisi yang mengelola infrastruktur dan pengembangan software"
+
+    UpdateDepartmentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: "Teknologi Informasi"
+        description:
+          type: string
+          maxLength: 500
+          example: "Divisi IT yang diperbarui"
+
+    DepartmentResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        name:
+          type: string
+          example: "Teknologi Informasi"
+        description:
+          type: string
+          example: "Divisi yang mengelola infrastruktur dan pengembangan software"
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T08:00:00Z"
+
+    # ─── Position ────────────────────────────────────────────────────────────
+
+    CreatePositionRequest:
+      type: object
+      required:
+        - name
+        - department_id
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: "Tidak boleh mengandung karakter spesial"
+          example: "Backend Engineer"
+        description:
+          type: string
+          maxLength: 500
+          example: "Mengembangkan dan memelihara layanan backend"
+        department_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+
+    UpdatePositionRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          example: "Senior Backend Engineer"
+        description:
+          type: string
+          maxLength: 500
+          example: "Senior engineer yang mengelola arsitektur backend"
+        department_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+
+    PositionResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440001"
+        name:
+          type: string
+          example: "Backend Engineer"
+        description:
+          type: string
+          example: "Mengembangkan dan memelihara layanan backend"
+        department_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        department_name:
+          type: string
+          example: "Teknologi Informasi"
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T08:00:00Z"
+
+    # ─── Employee ────────────────────────────────────────────────────────────
+
+    CreateEmployeeRequest:
+      type: object
+      required:
+        - nik
+        - full_name
+        - email
+        - phone
+        - birth_date
+        - address
+        - department_id
+        - position_id
+        - join_date
+      properties:
+        nik:
+          type: string
+          description: "16 digit angka, tidak boleh semua digit sama"
+          example: "3271010101900001"
+        full_name:
+          type: string
+          minLength: 3
+          maxLength: 100
+          description: "Tidak boleh mengandung karakter spesial"
+          example: "Budi Santoso"
+        email:
+          type: string
+          format: email
+          example: "budi.santoso@smartbiz.id"
+        phone:
+          type: string
+          description: "Diawali 08, panjang 10-13 digit"
+          example: "081234567890"
+        birth_date:
+          type: string
+          format: date
+          description: "Format YYYY-MM-DD"
+          example: "1990-01-15"
+        address:
+          type: string
+          maxLength: 500
+          example: "Jl. Sudirman No. 1, Jakarta Pusat"
+        department_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        position_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440001"
+        join_date:
+          type: string
+          format: date
+          description: "Format YYYY-MM-DD"
+          example: "2022-03-15"
+
+    UpdateEmployeeRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 3
+          maxLength: 100
+          example: "Budi Santoso"
+        email:
+          type: string
+          format: email
+          example: "budi.baru@smartbiz.id"
+        phone:
+          type: string
+          example: "081234567890"
+        birth_date:
+          type: string
+          format: date
+          example: "1990-01-15"
+        address:
+          type: string
+          maxLength: 500
+          example: "Jl. Thamrin No. 5, Jakarta Pusat"
+        department_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        position_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440001"
+        is_active:
+          type: boolean
+          example: false
+
+    EmployeeResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440002"
+        nik:
+          type: string
+          example: "3271010101900001"
+        full_name:
+          type: string
+          example: "Budi Santoso"
+        email:
+          type: string
+          example: "budi.santoso@smartbiz.id"
+        phone:
+          type: string
+          example: "081234567890"
+        birth_date:
+          type: string
+          example: "1990-01-15"
+        address:
+          type: string
+          example: "Jl. Sudirman No. 1, Jakarta Pusat"
+        department_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        department_name:
+          type: string
+          example: "Teknologi Informasi"
+        position_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440001"
+        position_name:
+          type: string
+          example: "Backend Engineer"
+        join_date:
+          type: string
+          example: "2022-03-15"
+        is_active:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+          example: "2022-03-15T08:00:00Z"
+
+    # ─── Project ─────────────────────────────────────────────────────────────
+
+    CreateProjectRequest:
+      type: object
+      required:
+        - name
+        - start_date
+        - status
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 200
+          description: "Tidak boleh mengandung karakter spesial"
+          example: "Migrasi Sistem ERP"
+        description:
+          type: string
+          maxLength: 1000
+          example: "Migrasi sistem ERP lama ke platform cloud baru"
+        start_date:
+          type: string
+          format: date
+          example: "2024-01-15"
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-12-31"
+        status:
+          type: string
+          enum:
+            - active
+            - completed
+            - cancelled
+          example: "active"
+
+    UpdateProjectRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 200
+          example: "Migrasi Sistem ERP - Fase 2"
+        description:
+          type: string
+          maxLength: 1000
+          example: "Update deskripsi proyek"
+        start_date:
+          type: string
+          format: date
+          example: "2024-01-15"
+        end_date:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-12-31"
+        status:
+          type: string
+          enum:
+            - active
+            - completed
+            - cancelled
+          example: "completed"
+
+    ProjectResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440003"
+        name:
+          type: string
+          example: "Migrasi Sistem ERP"
+        description:
+          type: string
+          example: "Migrasi sistem ERP lama ke platform cloud baru"
+        start_date:
+          type: string
+          example: "2024-01-15"
+        end_date:
+          type: string
+          nullable: true
+          example: "2024-12-31"
+        status:
+          type: string
+          example: "active"
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-01-15T08:00:00Z"
+
+    # ─── Warning Letter ──────────────────────────────────────────────────────
+
+    CreateWarningLetterRequest:
+      type: object
+      required:
+        - employee_id
+        - letter_number
+        - type
+        - reason
+        - issued_at
+      properties:
+        employee_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440002"
+        letter_number:
+          type: string
+          minLength: 3
+          maxLength: 50
+          example: "SP/2024/001"
+        type:
+          type: string
+          enum:
+            - SP1
+            - SP2
+            - SP3
+          description: "SP1=Peringatan Pertama, SP2=Peringatan Kedua, SP3=Peringatan Ketiga"
+          example: "SP1"
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 1000
+          example: "Keterlambatan berulang lebih dari 5 kali dalam satu bulan"
+        issued_at:
+          type: string
+          format: date
+          example: "2024-02-01"
+        expires_at:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-08-01"
+
+    UpdateWarningLetterRequest:
+      type: object
+      properties:
+        letter_number:
+          type: string
+          minLength: 3
+          maxLength: 50
+          example: "SP/2024/001-REV"
+        type:
+          type: string
+          enum:
+            - SP1
+            - SP2
+            - SP3
+          example: "SP2"
+        reason:
+          type: string
+          minLength: 10
+          maxLength: 1000
+          example: "Alasan diperbarui"
+        issued_at:
+          type: string
+          format: date
+          example: "2024-02-01"
+        expires_at:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-08-01"
+
+    WarningLetterResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440004"
+        employee_id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440002"
+        employee_name:
+          type: string
+          example: "Budi Santoso"
+        letter_number:
+          type: string
+          example: "SP/2024/001"
+        type:
+          type: string
+          example: "SP1"
+        reason:
+          type: string
+          example: "Keterlambatan berulang lebih dari 5 kali dalam satu bulan"
+        issued_at:
+          type: string
+          example: "2024-02-01"
+        expires_at:
+          type: string
+          nullable: true
+          example: "2024-08-01"
+        created_at:
+          type: string
+          format: date-time
+          example: "2024-02-01T09:00:00Z"
+
+  # ─── Reusable Responses ──────────────────────────────────────────────────
+
+  responses:
+    Unauthorized:
+      description: Token tidak valid atau tidak disertakan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "token tidak ditemukan"
+
+    Forbidden:
+      description: Role tidak memiliki akses ke resource ini
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "akses ditolak"
+
+    NotFound:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "data tidak ditemukan"
+
+    UnprocessableEntity:
+      description: Validasi request gagal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "validasi gagal"
+            errors:
+              name: "Nama wajib diisi"
+
+    Conflict:
+      description: Data sudah ada (duplikat)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "data sudah ada"
+
+    InternalServerError:
+      description: Kesalahan server internal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            success: false
+            message: "terjadi kesalahan pada server"
+
+  # ─── Reusable Parameters ─────────────────────────────────────────────────
+
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      description: Nomor halaman (default 1)
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+
+    PerPageParam:
+      name: per_page
+      in: query
+      description: Jumlah item per halaman (default 10, max 100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+
+# ─── Paths ───────────────────────────────────────────────────────────────────
+
+paths:
+
+  # Health Check (root server, bukan /api/v1)
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      description: Cek apakah server berjalan dengan baik
+      servers:
+        - url: http://localhost:8080
+      responses:
+        '200':
+          description: Server berjalan normal
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+                  app:
+                    type: string
+                    example: "smartbiz"
+
+  # ─── Auth ──────────────────────────────────────────────────────────────────
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Login
+      description: Autentikasi pengguna dan mendapatkan JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/LoginResponse'
+              example:
+                success: true
+                message: "login berhasil"
+                data:
+                  token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                  user_id: "550e8400-e29b-41d4-a716-446655440000"
+                  username: "superadmin"
+                  full_name: "Super Administrator"
+                  role: "super_admin"
+        '401':
+          description: Username atau password salah
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                message: "username atau password salah"
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  # ─── Department ────────────────────────────────────────────────────────────
+
+  /hr/departments:
+    get:
+      tags:
+        - Departemen
+      summary: List departemen
+      description: Mengambil semua departemen dengan paginasi
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "berhasil mengambil data departemen"
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DepartmentResponse'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags:
+        - Departemen
+      summary: Buat departemen
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDepartmentRequest'
+      responses:
+        '201':
+          description: Departemen berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DepartmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /hr/departments/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID departemen
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      tags:
+        - Departemen
+      summary: Detail departemen
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DepartmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Departemen
+      summary: Update departemen
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateDepartmentRequest'
+      responses:
+        '200':
+          description: Berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DepartmentResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+    delete:
+      tags:
+        - Departemen
+      summary: Hapus departemen
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil dihapus
+          content:
+            application/json:
+              example:
+                success: true
+                message: "departemen berhasil dihapus"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ─── Position ──────────────────────────────────────────────────────────────
+
+  /hr/positions:
+    get:
+      tags:
+        - Jabatan
+      summary: List jabatan
+      description: Mengambil semua jabatan. Bisa difilter berdasarkan departemen.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: department_id
+          in: query
+          description: Filter jabatan berdasarkan UUID departemen (opsional)
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PositionResponse'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags:
+        - Jabatan
+      summary: Buat jabatan
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePositionRequest'
+      responses:
+        '201':
+          description: Jabatan berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PositionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Departemen tidak ditemukan
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /hr/positions/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID jabatan
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      tags:
+        - Jabatan
+      summary: Detail jabatan
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PositionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Jabatan
+      summary: Update jabatan
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePositionRequest'
+      responses:
+        '200':
+          description: Berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/PositionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+    delete:
+      tags:
+        - Jabatan
+      summary: Hapus jabatan
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil dihapus
+          content:
+            application/json:
+              example:
+                success: true
+                message: "jabatan berhasil dihapus"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ─── Employee ──────────────────────────────────────────────────────────────
+
+  /hr/employees:
+    get:
+      tags:
+        - Karyawan
+      summary: List karyawan
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/EmployeeResponse'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags:
+        - Karyawan
+      summary: Buat karyawan
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEmployeeRequest'
+      responses:
+        '201':
+          description: Karyawan berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/EmployeeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: NIK sudah terdaftar
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /hr/employees/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID karyawan
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      tags:
+        - Karyawan
+      summary: Detail karyawan
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/EmployeeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Karyawan
+      summary: Update karyawan
+      description: Semua field bersifat opsional (partial update)
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEmployeeRequest'
+      responses:
+        '200':
+          description: Berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/EmployeeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+    delete:
+      tags:
+        - Karyawan
+      summary: Soft delete karyawan
+      description: Karyawan tidak benar-benar dihapus dari database (soft delete)
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil dihapus
+          content:
+            application/json:
+              example:
+                success: true
+                message: "karyawan berhasil dihapus"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ─── Project ───────────────────────────────────────────────────────────────
+
+  /hr/projects:
+    get:
+      tags:
+        - Proyek
+      summary: List proyek
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProjectResponse'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags:
+        - Proyek
+      summary: Buat proyek
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectRequest'
+      responses:
+        '201':
+          description: Proyek berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProjectResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /hr/projects/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID proyek
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      tags:
+        - Proyek
+      summary: Detail proyek
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProjectResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Proyek
+      summary: Update proyek
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectRequest'
+      responses:
+        '200':
+          description: Berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ProjectResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+    delete:
+      tags:
+        - Proyek
+      summary: Hapus proyek
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil dihapus
+          content:
+            application/json:
+              example:
+                success: true
+                message: "proyek berhasil dihapus"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  # ─── Warning Letter ────────────────────────────────────────────────────────
+
+  /hr/warning-letters:
+    get:
+      tags:
+        - Surat Peringatan
+      summary: List surat peringatan
+      description: Bisa difilter berdasarkan employee_id
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PerPageParam'
+        - name: employee_id
+          in: query
+          description: Filter surat peringatan berdasarkan UUID karyawan (opsional)
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WarningLetterResponse'
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+    post:
+      tags:
+        - Surat Peringatan
+      summary: Buat surat peringatan
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWarningLetterRequest'
+      responses:
+        '201':
+          description: Surat peringatan berhasil dibuat
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/WarningLetterResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Nomor surat sudah digunakan
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+  /hr/warning-letters/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: UUID surat peringatan
+        schema:
+          type: string
+          format: uuid
+
+    get:
+      tags:
+        - Surat Peringatan
+      summary: Detail surat peringatan
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/WarningLetterResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    put:
+      tags:
+        - Surat Peringatan
+      summary: Update surat peringatan
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateWarningLetterRequest'
+      responses:
+        '200':
+          description: Berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/WarningLetterResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+
+    delete:
+      tags:
+        - Surat Peringatan
+      summary: Hapus surat peringatan
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Berhasil dihapus
+          content:
+            application/json:
+              example:
+                success: true
+                message: "surat peringatan berhasil dihapus"
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'

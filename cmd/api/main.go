@@ -9,6 +9,7 @@ import (
 	"github.com/cokagung30/modular-monolith-example/config"
 	"github.com/cokagung30/modular-monolith-example/internal/attendance"
 	"github.com/cokagung30/modular-monolith-example/internal/auth"
+	"github.com/cokagung30/modular-monolith-example/internal/swagger"
 	auth_entity "github.com/cokagung30/modular-monolith-example/internal/auth/entity"
 	auth_handler "github.com/cokagung30/modular-monolith-example/internal/auth/handler"
 	auth_repo "github.com/cokagung30/modular-monolith-example/internal/auth/repository"
@@ -24,6 +25,7 @@ import (
 	"github.com/cokagung30/modular-monolith-example/pkg/cache"
 	"github.com/cokagung30/modular-monolith-example/pkg/logger"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/rs/zerolog/log"
 )
 
@@ -100,7 +102,16 @@ func main() {
 		ErrorHandler: defaultErrorHandler,
 	})
 
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: "*",
+		AllowMethods: "GET,POST,PUT,DELETE,OPTIONS",
+		AllowHeaders: "Origin,Content-Type,Authorization",
+	}))
+
 	api := app.Group("/api/v1")
+
+	// Swagger UI
+	swagger.RegisterRoutes(app)
 
 	// Register routes semua module
 	auth.RegisterRoutes(api, authH)

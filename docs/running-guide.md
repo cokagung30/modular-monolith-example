@@ -7,7 +7,6 @@
 | Go | 1.21+ | Runtime |
 | PostgreSQL | 15+ | Database utama (wajib support `gen_random_uuid()`) |
 | Redis | 7+ | Cache layer |
-| Docker & Docker Compose | - | Opsional, untuk menjalankan Postgres & Redis via container |
 
 ---
 
@@ -46,35 +45,9 @@ JWT_EXPIRES_HOURS=24
 
 ---
 
-## 2. Jalankan PostgreSQL & Redis
+## 2. Siapkan PostgreSQL & Redis
 
-### Opsi A — Docker Compose (Direkomendasikan)
-
-```bash
-docker compose up -d
-```
-
-Cek status:
-
-```bash
-docker compose ps
-```
-
-Hentikan container:
-
-```bash
-docker compose down
-```
-
-Hentikan dan hapus semua data:
-
-```bash
-docker compose down -v
-```
-
-### Opsi B — Instalasi Lokal
-
-Pastikan PostgreSQL sudah berjalan dan database `smartbiz_db` sudah dibuat:
+Pastikan PostgreSQL dan Redis sudah berjalan di lokal, lalu buat database `smartbiz_db`:
 
 ```sql
 CREATE DATABASE smartbiz_db;
@@ -260,7 +233,7 @@ Base URL: `http://localhost:8080/api/v1`
 | Masalah | Kemungkinan Penyebab | Solusi |
 |---------|---------------------|--------|
 | `JWT_SECRET` required | `.env` tidak ada atau JWT_SECRET kosong | Salin `.env.example` ke `.env` dan isi JWT_SECRET |
-| `gagal menghubungkan ke database` | PostgreSQL belum jalan atau kredensial salah | Jalankan `docker compose up -d` atau cek `DB_*` di `.env` |
-| `gagal menghubungkan ke Redis` | Redis belum jalan | Jalankan `docker compose up -d` |
+| `gagal menghubungkan ke database` | PostgreSQL belum jalan atau kredensial salah | Pastikan PostgreSQL berjalan dan cek `DB_*` di `.env` |
+| `gagal menghubungkan ke Redis` | Redis belum jalan | Pastikan Redis berjalan dan cek `REDIS_*` di `.env` |
 | `401 tidak terautentikasi` | Token tidak disertakan atau expired | Login ulang dan gunakan token terbaru |
 | `403 akses ditolak` | Role tidak memiliki permission | Gunakan akun dengan role yang sesuai |
